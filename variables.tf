@@ -69,6 +69,19 @@ variable "cache_memory_size_gb" {
   default     = 1
 }
 
+variable "storage_retention_days" {
+  description = "Delete objects in the Langfuse storage bucket this many days after they were created, including noncurrent versions of the versioned bucket. Applies to the whole bucket: events, media and exports. Defaults to null, which keeps every object and leaves the bucket without a lifecycle rule. Langfuse re-reads raw events to retry failed ingestion, so do not set it shorter than you need for that (Langfuse Cloud uses 30 days)."
+  type        = number
+  default     = null
+
+  validation {
+    # Ternary instead of ||: Terraform 1.3 does not short-circuit logical
+    # operators, so a comparison against the null default would error.
+    condition     = var.storage_retention_days == null ? true : var.storage_retention_days >= 1
+    error_message = "storage_retention_days must be at least 1, or null to keep every object."
+  }
+}
+
 variable "deletion_protection" {
   description = "Whether or not to enable deletion_protection on data sensitive resources"
   type        = bool
